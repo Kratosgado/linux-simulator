@@ -103,8 +103,9 @@ export const help: CommandHandler = () => {
 };
 
 export const exitCmd: CommandHandler = () => ({
-	output: [{ text: 'Type the close button (×) to close this terminal window.', class: 'info' }],
-	exitCode: 0
+	output: [],
+	exitCode: 0,
+	close: true
 });
 
 export const nano: CommandHandler = (args, ctx) => {

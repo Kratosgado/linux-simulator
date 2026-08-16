@@ -7,7 +7,7 @@
 	import { lessonProgress } from '$lib/apps/lessons/store.svelte.js';
 	import { appSettings } from '$lib/os/settings.svelte.js';
 
-	let { ctx }: { ctx: AppContext } = $props();
+	let { ctx, winId }: { ctx: AppContext; winId?: string } = $props();
 
 	const HOME = '/home/student';
 	const HISTORY_KEY = 'linux-sim-term-history';
@@ -270,6 +270,11 @@
 		}
 
 		const result = execute(input, makeCmdCtx());
+
+		if (result.close) {
+			if (winId) wm.close(winId);
+			return;
+		}
 
 		if (result.clear) {
 			activeTab.lines = [];

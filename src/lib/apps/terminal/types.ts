@@ -17,6 +17,8 @@ export interface CommandResult {
 	pager?: string[];
 	/** If true, the terminal opens a new SSH tab */
 	openNewTab?: { message: string };
+	/** If true, close the terminal window */
+	close?: boolean;
 }
 
 export interface CommandContext {

@@ -25,7 +25,8 @@ export function registerAllApps(): void {
 		minHeight: 220,
 		singleton: false,
 		mount(container, ctx, props) {
-			const instance = mount(Terminal, { target: container, props: { ctx } });
+			const winId = props?.winId as string | undefined;
+			const instance = mount(Terminal, { target: container, props: { ctx, winId } });
 			return () => unmount(instance);
 		}
 	});
