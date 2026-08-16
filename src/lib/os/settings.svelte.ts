@@ -5,9 +5,13 @@ class AppSettings {
 	showTips = $state(true);
 	soundsEnabled = $state(false);
 	terminalBell = $state(false);
+	wallpaper = $state<string>('');
 
 	constructor() {
 		this.load();
+		if (this.wallpaper) {
+			document.documentElement.style.setProperty('--desktop-bg', this.wallpaper);
+		}
 	}
 
 	private load() {
@@ -19,11 +23,13 @@ class AppSettings {
 				showTips?: boolean;
 				soundsEnabled?: boolean;
 				terminalBell?: boolean;
+				wallpaper?: string;
 			};
 			if (data.theme === 'light' || data.theme === 'dark') this.theme = data.theme;
 			if (typeof data.showTips === 'boolean') this.showTips = data.showTips;
 			if (typeof data.soundsEnabled === 'boolean') this.soundsEnabled = data.soundsEnabled;
 			if (typeof data.terminalBell === 'boolean') this.terminalBell = data.terminalBell;
+			if (typeof data.wallpaper === 'string' && data.wallpaper) this.wallpaper = data.wallpaper;
 		} catch { /* ignore */ }
 	}
 
@@ -35,7 +41,8 @@ class AppSettings {
 					theme: this.theme,
 					showTips: this.showTips,
 					soundsEnabled: this.soundsEnabled,
-					terminalBell: this.terminalBell
+					terminalBell: this.terminalBell,
+					wallpaper: this.wallpaper
 				})
 			);
 		} catch { /* ignore */ }
@@ -44,6 +51,12 @@ class AppSettings {
 	setTheme(theme: 'dark' | 'light') {
 		this.theme = theme;
 		document.documentElement.dataset.theme = theme;
+		this.save();
+	}
+
+	setWallpaper(value: string) {
+		this.wallpaper = value;
+		document.documentElement.style.setProperty('--desktop-bg', value);
 		this.save();
 	}
 

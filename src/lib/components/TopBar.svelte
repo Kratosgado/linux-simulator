@@ -24,7 +24,6 @@
 
 	const focusedWin = $derived(wm.windows.find((w) => w.id === wm.focusedId && !w.minimized));
 
-	let sessionOpen = $state(false);
 	let quickOpen = $state(false);
 	let calendarOpen = $state(false);
 	let toastMsg = $state('');
@@ -46,7 +45,7 @@
 	}
 
 	function sessionAction(action: string) {
-		sessionOpen = false;
+		quickOpen = false;
 		if (action === 'lock') {
 			sessionStore.lock();
 		} else {
@@ -55,7 +54,6 @@
 	}
 
 	function closeAll() {
-		sessionOpen = false;
 		quickOpen = false;
 		calendarOpen = false;
 		notifOpen = false;
@@ -63,7 +61,6 @@
 
 	function onTopbarClick(e: MouseEvent) {
 		const target = e.target as Element;
-		if (!target.closest('.session-area') && !target.closest('.session-popup')) sessionOpen = false;
 		if (!target.closest('.tray-area') && !target.closest('.quick-panel')) quickOpen = false;
 		if (!target.closest('.clock-btn') && !target.closest('.calendar-popup')) calendarOpen = false;
 		if (!target.closest('.notif-area') && !target.closest('.nc-panel')) notifOpen = false;
@@ -106,10 +103,10 @@
 		<div class="session-area" style="position:relative">
 			<button
 				class="activities-btn"
-				onclick={(e) => { e.stopPropagation(); sessionOpen = !sessionOpen; quickOpen = false; calendarOpen = false; }}
+				onclick={(e) => { e.stopPropagation(); quickOpen = !quickOpen; calendarOpen = false; }}
 				title="Session"
 				aria-label="Session menu"
-				aria-expanded={sessionOpen}
+				aria-expanded={quickOpen}
 			>
 				<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
 					<rect x="0" y="0" width="6" height="6" rx="1"/>
@@ -118,43 +115,18 @@
 					<rect x="8" y="8" width="6" height="6" rx="1"/>
 				</svg>
 			</button>
-			{#if sessionOpen}
-				<div class="session-popup panel" role="menu">
-					<button role="menuitem" onclick={() => sessionAction('lock')}>
-						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M7 9V6a3 3 0 016 0v3"/></svg>
-						Lock Screen
-					</button>
-					<button role="menuitem" onclick={() => sessionAction('Log Out')}>
-						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 14l4-4-4-4"/><path d="M17 10H8"/><path d="M8 3H4a1 1 0 00-1 1v12a1 1 0 001 1h4"/></svg>
-						Log Out
-					</button>
-					<hr />
-					<button role="menuitem" onclick={() => sessionAction('Power Off')}>
-						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3v7"/><path d="M6.3 5.3a7 7 0 100 9.4"/></svg>
-						Power Off
-					</button>
-					<button role="menuitem" onclick={() => sessionAction('Restart')}>
-						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10a6 6 0 1011-4.2"/><path d="M15 3v3h-3"/></svg>
-						Restart
-					</button>
-					<button role="menuitem" onclick={() => sessionAction('Suspend')}>
-						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 13A7 7 0 0110 4a7 7 0 000 14 7 7 0 007-5z"/></svg>
-						Suspend
-					</button>
-				</div>
-			{/if}
 		</div>
 		{#if focusedWin}
 			<span class="focused-app" aria-label="Active application">{focusedWin.title}</span>
 		{/if}
 	</div>
 
-	<!-- Center: Clock + Calendar -->
-	<div class="tb-center" style="position:relative">
+	<!-- Center: Clock + Calendar + Notifications -->
+	<div class="tb-center">
 		<button
 			class="clock-btn"
 			aria-label="Date and time"
-			onclick={(e) => { e.stopPropagation(); calendarOpen = !calendarOpen; sessionOpen = false; quickOpen = false; }}
+			onclick={(e) => { e.stopPropagation(); calendarOpen = !calendarOpen; quickOpen = false; }}
 			aria-expanded={calendarOpen}
 		>
 			<span class="clock-weekday">{weekday}</span>
@@ -176,10 +148,7 @@
 				</div>
 			</div>
 		{/if}
-	</div>
 
-	<!-- Right: System tray -->
-	<div class="tb-right">
 		<!-- Notifications bell -->
 		<div class="notif-area" style="position:relative;">
 			<button
@@ -187,7 +156,7 @@
 				title="Notifications"
 				aria-label="Notifications{notifications.unreadCount ? `: ${notifications.unreadCount} unread` : ''}"
 				aria-expanded={notifOpen}
-				onclick={(e) => { e.stopPropagation(); notifOpen = !notifOpen; sessionOpen = false; quickOpen = false; calendarOpen = false; }}
+				onclick={(e) => { e.stopPropagation(); notifOpen = !notifOpen; quickOpen = false; calendarOpen = false; }}
 			>
 				<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
 					<path d="M10 2a6 6 0 00-6 6v3l-2 2v1h16v-1l-2-2V8a6 6 0 00-6-6z"/>
@@ -205,7 +174,10 @@
 				</div>
 			{/if}
 		</div>
+	</div>
 
+	<!-- Right: System tray -->
+	<div class="tb-right">
 		<button
 			class="tray-btn lessons-badge"
 			title="Lesson progress"
@@ -225,7 +197,7 @@
 				class="tray-btn"
 				title="Network: Connected"
 				aria-label="Network connected"
-				onclick={(e) => { e.stopPropagation(); quickOpen = !quickOpen; sessionOpen = false; calendarOpen = false; }}
+				onclick={(e) => { e.stopPropagation(); quickOpen = !quickOpen; calendarOpen = false; }}
 			>
 				<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
 					<path d="M1 7.5c5-5 13-5 18 0"/>
@@ -238,7 +210,7 @@
 				class="tray-btn"
 				title="Volume"
 				aria-label="Volume"
-				onclick={(e) => { e.stopPropagation(); quickOpen = !quickOpen; sessionOpen = false; calendarOpen = false; }}
+				onclick={(e) => { e.stopPropagation(); quickOpen = !quickOpen; calendarOpen = false; }}
 			>
 				<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
 					<polygon points="2,7 6,7 11,3 11,17 6,13 2,13" fill="currentColor" stroke="none" opacity="0.7"/>
@@ -250,7 +222,7 @@
 				class="tray-btn battery-btn"
 				title="Battery: 98%"
 				aria-label="Battery 98%"
-				onclick={(e) => { e.stopPropagation(); quickOpen = !quickOpen; sessionOpen = false; calendarOpen = false; }}
+				onclick={(e) => { e.stopPropagation(); quickOpen = !quickOpen; calendarOpen = false; }}
 			>
 				<svg width="18" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
 					<rect x="0.6" y="0.6" width="18" height="10.8" rx="2"/>
@@ -263,6 +235,31 @@
 
 			{#if quickOpen}
 				<div class="quick-panel panel" role="dialog" aria-label="Quick Settings">
+					<div class="qs-user-row">
+						<div class="qs-avatar" aria-hidden="true">S</div>
+						<span class="qs-username">student</span>
+					</div>
+
+					<div class="qs-session-btns" role="group" aria-label="Session options">
+						<button class="qs-session-btn" onclick={() => sessionAction('lock')} aria-label="Lock Screen">
+							<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M7 9V6a3 3 0 016 0v3"/></svg>
+						</button>
+						<button class="qs-session-btn" onclick={() => sessionAction('Log Out')} aria-label="Log Out">
+							<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 14l4-4-4-4"/><path d="M17 10H8"/><path d="M8 3H4a1 1 0 00-1 1v12a1 1 0 001 1h4"/></svg>
+						</button>
+						<button class="qs-session-btn" onclick={() => sessionAction('Power Off')} aria-label="Power Off">
+							<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3v7"/><path d="M6.3 5.3a7 7 0 100 9.4"/></svg>
+						</button>
+						<button class="qs-session-btn" onclick={() => sessionAction('Restart')} aria-label="Restart">
+							<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10a6 6 0 1011-4.2"/><path d="M15 3v3h-3"/></svg>
+						</button>
+						<button class="qs-session-btn" onclick={() => sessionAction('Suspend')} aria-label="Suspend">
+							<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 13A7 7 0 0110 4a7 7 0 000 14 7 7 0 007-5z"/></svg>
+						</button>
+					</div>
+
+					<hr class="qs-hr" />
+
 					<div class="qs-header">Quick Settings</div>
 
 					<div class="qs-stat">
@@ -394,6 +391,9 @@
 		position: absolute;
 		left: 50%;
 		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		gap: 2px;
 	}
 
 	.tb-right {
@@ -482,32 +482,53 @@
 		padding: 12px;
 	}
 
-	.session-popup {
-		min-width: 180px;
-		left: 0;
-		top: 28px;
-	}
-	.session-popup button {
+	.qs-user-row {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		width: 100%;
-		text-align: left;
-		padding: 7px 10px;
-		border: none;
-		background: transparent;
+		margin-bottom: 10px;
+	}
+
+	.qs-avatar {
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--accent);
+		color: #fff;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.85rem;
+		font-weight: 700;
+		flex-shrink: 0;
+	}
+
+	.qs-username {
+		font-size: 0.85rem;
+		font-weight: 600;
 		color: var(--text);
-		border-radius: 6px;
+	}
+
+	.qs-session-btns {
+		display: flex;
+		gap: 6px;
+		margin-bottom: 2px;
+	}
+
+	.qs-session-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 34px;
+		height: 30px;
+		border: none;
+		background: var(--surface3);
+		color: var(--text);
+		border-radius: 7px;
 		cursor: pointer;
-		font-size: 0.82rem;
 		transition: background 0.1s;
 	}
-	.session-popup button:hover { background: var(--surface3); }
-	.session-popup hr {
-		border: none;
-		border-top: 1px solid var(--border);
-		margin: 6px 0;
-	}
+	.qs-session-btn:hover { background: var(--accent); color: #fff; }
 
 	.calendar-popup {
 		min-width: 280px;

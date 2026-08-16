@@ -212,6 +212,7 @@
 			>
 				<button role="menuitem" onclick={() => menuAction(() => wm.open('terminal'))}>Open Terminal</button>
 				<button role="menuitem" onclick={() => menuAction(() => wm.open('file-manager'))}>Open Files</button>
+				<button role="menuitem" onclick={() => menuAction(() => wm.open('settings'))}>Change Wallpaper</button>
 				<hr />
 				<button role="menuitem" onclick={() => menuAction(() => {
 					const name = window.prompt('Folder name:');

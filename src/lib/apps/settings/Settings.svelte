@@ -11,18 +11,48 @@
 	let importSuccess = $state(false);
 
 	const wallpapers = [
-		{ id: 'default', label: 'Tokyo Night', value: '#1a1b26' },
-		{ id: 'ocean', label: 'Ocean Blue', value: '#0d1b2a' },
-		{ id: 'forest', label: 'Forest', value: '#0f1f0f' },
-		{ id: 'dawn', label: 'Dawn', value: '#2d1b2e' },
-		{ id: 'slate', label: 'Slate', value: '#1e2030' }
+		{ id: 'tokyo', label: 'Tokyo Night', value: 'linear-gradient(135deg, #1a1b26 0%, #1f2335 100%)' },
+		{ id: 'ocean', label: 'Ocean Blue', value: 'linear-gradient(135deg, #0d1b2a 0%, #1e3a5f 100%)' },
+		{ id: 'forest', label: 'Forest', value: 'linear-gradient(135deg, #0f1f0f 0%, #1a3a20 100%)' },
+		{ id: 'dawn', label: 'Dawn', value: 'linear-gradient(135deg, #2d1b2e 0%, #4a1962 100%)' },
+		{ id: 'slate', label: 'Slate', value: 'linear-gradient(135deg, #1e2030 0%, #2e3250 100%)' },
+		{ id: 'midnight', label: 'Midnight', value: 'linear-gradient(160deg, #000000 0%, #1a1a2e 60%, #16213e 100%)' },
+		{ id: 'aurora', label: 'Aurora', value: 'linear-gradient(135deg, #0a0a0a 0%, #003d2e 50%, #001a3d 100%)' },
+		{ id: 'dusk', label: 'Dusk', value: 'linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #0d1b3e 100%)' },
+		{ id: 'crimson', label: 'Crimson', value: 'linear-gradient(135deg, #1a0000 0%, #3d0000 60%, #1a0010 100%)' },
+		{ id: 'desert', label: 'Desert', value: 'linear-gradient(135deg, #1a1000 0%, #3d2800 60%, #1a0d00 100%)' }
 	];
 
-	let customBg = $state('#1a1b26');
+	let customColor = $state('#1a1b26');
+	let imageError = $state<string | null>(null);
 
-	function applyWallpaper(color: string) {
-		customBg = color;
-		document.documentElement.style.setProperty('--desktop-bg', color);
+	const isImageWallpaper = $derived(appSettings.wallpaper.startsWith('url('));
+
+	function applyWallpaper(value: string) {
+		appSettings.setWallpaper(value);
+	}
+
+	function applyCustomColor() {
+		appSettings.setWallpaper(customColor);
+	}
+
+	function pickImage() {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.accept = 'image/*';
+		input.onchange = () => {
+			const file = input.files?.[0];
+			if (!file) return;
+			imageError = null;
+			const reader = new FileReader();
+			reader.onload = () => {
+				const dataUrl = reader.result as string;
+				appSettings.setWallpaper(`url(${dataUrl}) center / cover no-repeat`);
+			};
+			reader.onerror = () => { imageError = 'Failed to read image.'; };
+			reader.readAsDataURL(file);
+		};
+		input.click();
 	}
 
 	async function resetFilesystem() {
@@ -136,17 +166,44 @@
 			</section>
 
 			<section class="settings-section" aria-labelledby="wallpaper-heading">
-				<h3 id="wallpaper-heading" class="section-title">Desktop Color</h3>
+				<h3 id="wallpaper-heading" class="section-title">Wallpaper</h3>
 				<div class="wallpaper-grid">
 					{#each wallpapers as wp (wp.id)}
 						<button
 							class="wallpaper-swatch"
+							class:selected={appSettings.wallpaper === wp.value}
 							style="background: {wp.value}"
 							onclick={() => applyWallpaper(wp.value)}
 							title={wp.label}
-							aria-label={wp.label}
+							aria-label="{wp.label}{appSettings.wallpaper === wp.value ? ' (selected)' : ''}"
 						></button>
 					{/each}
+				</div>
+				<div class="wallpaper-actions">
+					<button class="action-btn" onclick={pickImage}>
+						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+							<rect x="2" y="4" width="16" height="12" rx="2"/>
+							<circle cx="7" cy="9" r="1.5" fill="currentColor" stroke="none"/>
+							<path d="M2 14l4-4 3 3 3-3 4 4"/>
+						</svg>
+						Choose Image…
+					</button>
+					{#if isImageWallpaper}
+						<span class="image-wallpaper-badge">Custom image active</span>
+					{/if}
+				</div>
+				{#if imageError}
+					<p class="import-error" role="alert">{imageError}</p>
+				{/if}
+				<div class="custom-color-row">
+					<label class="toggle-label" for="custom-wallpaper">Custom color</label>
+					<input
+						id="custom-wallpaper"
+						type="color"
+						bind:value={customColor}
+						class="color-input"
+					/>
+					<button class="action-btn" onclick={applyCustomColor}>Apply</button>
 				</div>
 			</section>
 		{/if}
@@ -372,6 +429,39 @@
 		transition: border-color 0.1s, transform 0.1s;
 	}
 	.wallpaper-swatch:hover { border-color: var(--accent); transform: scale(1.05); }
+	.wallpaper-swatch.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+
+	.wallpaper-actions {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-top: 10px;
+	}
+
+	.image-wallpaper-badge {
+		font-size: 0.72rem;
+		color: var(--accent);
+		background: var(--accent-dim);
+		border-radius: 10px;
+		padding: 2px 10px;
+	}
+
+	.custom-color-row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.color-input {
+		width: 36px;
+		height: 28px;
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		padding: 2px;
+		background: var(--surface3);
+		cursor: pointer;
+	}
 
 	/* Toggle */
 	.toggle-row {
