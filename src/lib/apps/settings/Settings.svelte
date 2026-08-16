@@ -1,0 +1,441 @@
+<script lang="ts">
+	import type { AppContext } from '$lib/os/app-registry.js';
+	import { appSettings } from '$lib/os/settings.svelte.js';
+	import { lessonProgress } from '$lib/apps/lessons/store.svelte.js';
+
+	let { ctx }: { ctx: AppContext } = $props();
+
+	let activeTab = $state<'appearance' | 'system' | 'data'>('appearance');
+	let confirmReset = $state(false);
+	let importError = $state<string | null>(null);
+	let importSuccess = $state(false);
+
+	const wallpapers = [
+		{ id: 'default', label: 'Tokyo Night', value: '#1a1b26' },
+		{ id: 'ocean', label: 'Ocean Blue', value: '#0d1b2a' },
+		{ id: 'forest', label: 'Forest', value: '#0f1f0f' },
+		{ id: 'dawn', label: 'Dawn', value: '#2d1b2e' },
+		{ id: 'slate', label: 'Slate', value: '#1e2030' }
+	];
+
+	let customBg = $state('#1a1b26');
+
+	function applyWallpaper(color: string) {
+		customBg = color;
+		document.documentElement.style.setProperty('--desktop-bg', color);
+	}
+
+	async function resetFilesystem() {
+		if (!confirmReset) {
+			confirmReset = true;
+			setTimeout(() => (confirmReset = false), 5000);
+			return;
+		}
+		confirmReset = false;
+		ctx.fs.reset();
+		lessonProgress.reset();
+	}
+
+	function exportFilesystem() {
+		const snap = ctx.fs.getSnapshot();
+		const json = JSON.stringify(snap, null, 2);
+		const blob = new Blob([json], { type: 'application/json' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = `linux-sim-fs-${Date.now()}.json`;
+		a.click();
+		URL.revokeObjectURL(url);
+	}
+
+	function importFilesystem() {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.accept = '.json,application/json';
+		input.onchange = async () => {
+			const file = input.files?.[0];
+			if (!file) return;
+			importError = null;
+			importSuccess = false;
+			try {
+				const text = await file.text();
+				const data = JSON.parse(text);
+				if (!data.root || !data.version) throw new Error('Invalid filesystem format');
+				ctx.fs.importSnapshot(data);
+				importSuccess = true;
+				setTimeout(() => (importSuccess = false), 3000);
+			} catch (e) {
+				importError = (e as Error).message;
+			}
+		};
+		input.click();
+	}
+</script>
+
+<div class="settings">
+	<!-- Tab bar -->
+	<div class="tab-bar" role="tablist">
+		<button
+			role="tab"
+			class="tab"
+			class:active={activeTab === 'appearance'}
+			onclick={() => (activeTab = 'appearance')}
+			aria-selected={activeTab === 'appearance'}
+		>Appearance</button>
+		<button
+			role="tab"
+			class="tab"
+			class:active={activeTab === 'system'}
+			onclick={() => (activeTab = 'system')}
+			aria-selected={activeTab === 'system'}
+		>System</button>
+		<button
+			role="tab"
+			class="tab"
+			class:active={activeTab === 'data'}
+			onclick={() => (activeTab = 'data')}
+			aria-selected={activeTab === 'data'}
+		>Data</button>
+	</div>
+
+	<div class="tab-content">
+		<!-- Appearance tab -->
+		{#if activeTab === 'appearance'}
+			<section class="settings-section" aria-labelledby="theme-heading">
+				<h3 id="theme-heading" class="section-title">Theme</h3>
+				<div class="theme-options">
+					<label class="theme-option" class:active={appSettings.theme === 'dark'}>
+						<input
+							type="radio"
+							name="theme"
+							value="dark"
+							checked={appSettings.theme === 'dark'}
+							onchange={() => appSettings.setTheme('dark')}
+						/>
+						<div class="theme-preview dark-preview">
+							<div class="preview-titlebar"></div>
+							<div class="preview-body"></div>
+						</div>
+						<span>Dark</span>
+					</label>
+					<label class="theme-option" class:active={appSettings.theme === 'light'}>
+						<input
+							type="radio"
+							name="theme"
+							value="light"
+							checked={appSettings.theme === 'light'}
+							onchange={() => appSettings.setTheme('light')}
+						/>
+						<div class="theme-preview light-preview">
+							<div class="preview-titlebar"></div>
+							<div class="preview-body"></div>
+						</div>
+						<span>Light</span>
+					</label>
+				</div>
+			</section>
+
+			<section class="settings-section" aria-labelledby="wallpaper-heading">
+				<h3 id="wallpaper-heading" class="section-title">Desktop Color</h3>
+				<div class="wallpaper-grid">
+					{#each wallpapers as wp (wp.id)}
+						<button
+							class="wallpaper-swatch"
+							style="background: {wp.value}"
+							onclick={() => applyWallpaper(wp.value)}
+							title={wp.label}
+							aria-label={wp.label}
+						></button>
+					{/each}
+				</div>
+			</section>
+		{/if}
+
+		<!-- System tab -->
+		{#if activeTab === 'system'}
+			<section class="settings-section">
+				<h3 class="section-title">Terminal Tips</h3>
+				<label class="toggle-row">
+					<div class="toggle-info">
+						<span class="toggle-label">Show beginner tips</span>
+						<span class="toggle-desc">Friendly hints in the terminal for common mistakes</span>
+					</div>
+					<button
+						class="toggle-btn"
+						class:on={appSettings.showTips}
+						onclick={() => appSettings.setShowTips(!appSettings.showTips)}
+						role="switch"
+						aria-checked={appSettings.showTips}
+						aria-label="Toggle tips"
+					>
+						<span class="toggle-thumb"></span>
+					</button>
+				</label>
+			</section>
+
+			<section class="settings-section">
+				<h3 class="section-title">About</h3>
+				<div class="about-info">
+					<div class="about-row"><span class="about-key">Version</span><span class="about-val">1.0.0</span></div>
+					<div class="about-row"><span class="about-key">User</span><span class="about-val">student</span></div>
+					<div class="about-row"><span class="about-key">Hostname</span><span class="about-val">linux-sim</span></div>
+					<div class="about-row"><span class="about-key">Kernel</span><span class="about-val">6.1.0-sim</span></div>
+				</div>
+			</section>
+		{/if}
+
+		<!-- Data tab -->
+		{#if activeTab === 'data'}
+			<section class="settings-section">
+				<h3 class="section-title">Filesystem</h3>
+				<p class="section-desc">Export your filesystem to a JSON file or import a previously saved snapshot.</p>
+				<div class="btn-row">
+					<button class="action-btn" onclick={exportFilesystem}>
+						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17h14M10 3v10M6 9l4 4 4-4"/></svg>
+						Export Filesystem
+					</button>
+					<button class="action-btn" onclick={importFilesystem}>
+						<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17h14M10 13V3M6 7l4-4 4 4"/></svg>
+						Import Filesystem
+					</button>
+				</div>
+				{#if importError}
+					<p class="import-error" role="alert">Error: {importError}</p>
+				{/if}
+				{#if importSuccess}
+					<p class="import-success" role="status">Filesystem imported successfully!</p>
+				{/if}
+			</section>
+
+			<section class="settings-section danger-section">
+				<h3 class="section-title danger-title">Reset</h3>
+				<p class="section-desc">Wipe the filesystem and lesson progress, restoring to factory defaults. This cannot be undone.</p>
+				{#if confirmReset}
+					<div class="confirm-row">
+						<span class="confirm-text">Are you sure? Click again to confirm.</span>
+						<button class="reset-btn confirm" onclick={resetFilesystem}>Yes, Reset Everything</button>
+						<button class="cancel-btn" onclick={() => (confirmReset = false)}>Cancel</button>
+					</div>
+				{:else}
+					<button class="reset-btn" onclick={resetFilesystem}>Reset to Defaults</button>
+				{/if}
+			</section>
+		{/if}
+	</div>
+</div>
+
+<style>
+	.settings {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		background: var(--win-bg);
+		color: var(--text);
+		overflow: hidden;
+	}
+
+	.tab-bar {
+		display: flex;
+		border-bottom: 1px solid var(--border);
+		background: var(--surface2);
+		flex-shrink: 0;
+		padding: 0 8px;
+	}
+
+	.tab {
+		padding: 10px 16px;
+		border: none;
+		background: transparent;
+		color: var(--text-muted);
+		cursor: pointer;
+		font-size: 0.82rem;
+		border-bottom: 2px solid transparent;
+		transition: color 0.1s, border-color 0.1s;
+	}
+	.tab:hover { color: var(--text); }
+	.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+	.tab-content {
+		flex: 1;
+		overflow-y: auto;
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+
+	.settings-section {
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		padding: 16px;
+	}
+
+	.section-title {
+		margin: 0 0 12px;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.section-desc {
+		margin: 0 0 12px;
+		font-size: 0.78rem;
+		color: var(--text-muted);
+		line-height: 1.4;
+	}
+
+	/* Theme picker */
+	.theme-options {
+		display: flex;
+		gap: 16px;
+	}
+
+	.theme-option {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		cursor: pointer;
+		font-size: 0.78rem;
+		color: var(--text-muted);
+	}
+	.theme-option input { display: none; }
+	.theme-option.active span { color: var(--text); font-weight: 500; }
+
+	.theme-preview {
+		width: 80px;
+		height: 56px;
+		border-radius: 6px;
+		overflow: hidden;
+		border: 2px solid transparent;
+		transition: border-color 0.15s;
+	}
+	.theme-option.active .theme-preview { border-color: var(--accent); }
+
+	.dark-preview { background: #1a1b26; }
+	.dark-preview .preview-titlebar { height: 12px; background: #24283b; }
+	.dark-preview .preview-body { flex: 1; height: 44px; background: #1a1b26; }
+
+	.light-preview { background: #f8f9fa; }
+	.light-preview .preview-titlebar { height: 12px; background: #e8eaed; }
+	.light-preview .preview-body { flex: 1; height: 44px; background: #f8f9fa; }
+
+	/* Wallpaper grid */
+	.wallpaper-grid {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	.wallpaper-swatch {
+		width: 44px;
+		height: 44px;
+		border-radius: 6px;
+		border: 2px solid var(--border);
+		cursor: pointer;
+		transition: border-color 0.1s, transform 0.1s;
+	}
+	.wallpaper-swatch:hover { border-color: var(--accent); transform: scale(1.05); }
+
+	/* Toggle */
+	.toggle-row {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		justify-content: space-between;
+		cursor: pointer;
+	}
+
+	.toggle-info { flex: 1; }
+	.toggle-label { display: block; font-size: 0.82rem; color: var(--text); }
+	.toggle-desc { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+	.toggle-btn {
+		position: relative;
+		width: 40px;
+		height: 22px;
+		border-radius: 11px;
+		border: none;
+		background: var(--surface3);
+		cursor: pointer;
+		transition: background 0.2s;
+		flex-shrink: 0;
+	}
+	.toggle-btn.on { background: var(--accent); }
+
+	.toggle-thumb {
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: white;
+		transition: left 0.2s;
+	}
+	.toggle-btn.on .toggle-thumb { left: 21px; }
+
+	/* About */
+	.about-info { display: flex; flex-direction: column; gap: 6px; }
+	.about-row { display: flex; gap: 16px; font-size: 0.78rem; }
+	.about-key { color: var(--text-muted); width: 80px; flex-shrink: 0; }
+	.about-val { color: var(--text); font-family: var(--font-mono); }
+
+	/* Buttons */
+	.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+	.action-btn {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 7px 14px;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		background: var(--surface2);
+		color: var(--text);
+		cursor: pointer;
+		font-size: 0.78rem;
+		transition: background 0.1s;
+	}
+	.action-btn:hover { background: var(--surface3); }
+
+	.import-error { margin: 8px 0 0; color: var(--term-error); font-size: 0.75rem; }
+	.import-success { margin: 8px 0 0; color: var(--term-success); font-size: 0.75rem; }
+
+	/* Danger */
+	.danger-section { border-color: rgba(247, 118, 142, 0.3); }
+	.danger-title { color: var(--term-error); }
+
+	.reset-btn {
+		padding: 7px 16px;
+		border-radius: 6px;
+		border: 1px solid var(--term-error);
+		background: transparent;
+		color: var(--term-error);
+		cursor: pointer;
+		font-size: 0.78rem;
+		transition: background 0.1s;
+	}
+	.reset-btn:hover { background: rgba(247, 118, 142, 0.1); }
+	.reset-btn.confirm { background: var(--term-error); color: white; }
+	.reset-btn.confirm:hover { filter: brightness(1.1); }
+
+	.confirm-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.confirm-text { font-size: 0.78rem; color: var(--term-error); }
+
+	.cancel-btn {
+		padding: 7px 14px;
+		border-radius: 6px;
+		border: 1px solid var(--border);
+		background: transparent;
+		color: var(--text);
+		cursor: pointer;
+		font-size: 0.78rem;
+		transition: background 0.1s;
+	}
+	.cancel-btn:hover { background: var(--surface3); }
+
+	.tab-content::-webkit-scrollbar { width: 6px; }
+	.tab-content::-webkit-scrollbar-track { background: transparent; }
+	.tab-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>

@@ -72,8 +72,7 @@
 		if (entry.node.type === 'dir') {
 			navigate(abs);
 		} else {
-			// Open in text editor
-			wm.open('text-editor', { title: entry.name });
+			wm.open('text-editor', { title: entry.name, file: abs });
 		}
 	}
 

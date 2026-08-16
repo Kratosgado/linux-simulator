@@ -2,50 +2,55 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
-/* ── Google Fonts fallback + system mono ─────────────────────────────────── */
 @layer base {
 	:root {
 		/* Typography */
 		--font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', 'Menlo', monospace;
 		--font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-		/* ── Tokyo Night Dark theme ──────────────────────────────────────────── */
+		/* Spacing scale */
+		--space-1: 4px;
+		--space-2: 8px;
+		--space-3: 12px;
+		--space-4: 16px;
+		--space-6: 24px;
 
-		/* Base surfaces */
-		--desktop-bg: #1a1b26;
-		--surface:    #1f2335;
-		--surface2:   #24283b;
-		--surface3:   #292e42;
-		--win-bg:     #1f2335;
-
-		/* Borders */
-		--border:     #3b4261;
-
-		/* Text */
-		--text:       #c0caf5;
-		--text-muted: #565f89;
-
-		/* Accent (blue) */
-		--accent:     #7aa2f7;
+		/* ── Tokyo Night Dark (default) ──────────────────────────────── */
+		--desktop-bg:   #1a1b26;
+		--surface:      #1f2335;
+		--surface2:     #24283b;
+		--surface3:     #292e42;
+		--win-bg:       #1f2335;
+		--border:       #3b4261;
+		--text:         #c0caf5;
+		--text-muted:   #565f89;
+		--accent:       #7aa2f7;
+		--accent-dim:   rgba(122, 162, 247, 0.15);
 
 		/* Window chrome */
-		--win-border:         #3b4261;
-		--win-titlebar:       #24283b;
-		--win-titlebar-active: #1f2335;
-		--win-title-text:     #a9b1d6;
-		--win-ctrl-icon:      #c0caf5;
-		--win-ctrl-min-bg:    #ff9e64;
-		--win-ctrl-max-bg:    #9ece6a;
-		--win-ctrl-close-bg:  #f7768e;
+		--win-border:           #3b4261;
+		--win-titlebar:         #24283b;
+		--win-titlebar-active:  #1f2335;
+		--win-title-text:       #a9b1d6;
+		--win-ctrl-icon:        #c0caf5;
+		--win-ctrl-min-bg:      #ff9e64;
+		--win-ctrl-max-bg:      #9ece6a;
+		--win-ctrl-close-bg:    #f7768e;
 
-		/* Taskbar */
-		--taskbar-bg:        rgba(26, 27, 38, 0.92);
-		--taskbar-border:    #3b4261;
-		--taskbar-icon:      #a9b1d6;
-		--taskbar-hover:     rgba(122, 162, 247, 0.12);
-		--taskbar-active-bg: rgba(122, 162, 247, 0.16);
-		--taskbar-btn-bg:    rgba(255, 255, 255, 0.04);
-		--taskbar-btn-text:  #a9b1d6;
+		/* Top bar */
+		--topbar-bg:      rgba(22, 23, 33, 0.94);
+		--topbar-border:  #2a2d3e;
+		--topbar-text:    #c0caf5;
+		--topbar-icon:    #a9b1d6;
+		--topbar-hover:   rgba(122, 162, 247, 0.12);
+
+		/* Dock */
+		--dock-bg:          rgba(30, 31, 46, 0.88);
+		--dock-border:      rgba(59, 66, 97, 0.6);
+		--dock-icon:        #a9b1d6;
+		--dock-hover:       rgba(122, 162, 247, 0.14);
+		--dock-active-bg:   rgba(122, 162, 247, 0.14);
+		--dock-focused-bg:  rgba(122, 162, 247, 0.22);
 
 		/* Desktop icons */
 		--desktop-icon-color: #7aa2f7;
@@ -65,6 +70,50 @@
 
 		/* File manager */
 		--fm-dir-color: #e0af68;
+
+		/* Battery indicator */
+		--battery-fill: #9ece6a;
+	}
+
+	/* ── Light Theme ──────────────────────────────────────────────── */
+	[data-theme='light'] {
+		--desktop-bg:   #e2e8f0;
+		--surface:      #f8fafc;
+		--surface2:     #f1f5f9;
+		--surface3:     #e2e8f0;
+		--win-bg:       #ffffff;
+		--border:       #cbd5e1;
+		--text:         #1e293b;
+		--text-muted:   #64748b;
+		--accent:       #3b82f6;
+		--accent-dim:   rgba(59, 130, 246, 0.12);
+
+		--win-border:           #cbd5e1;
+		--win-titlebar:         #f1f5f9;
+		--win-titlebar-active:  #e2e8f0;
+		--win-title-text:       #475569;
+		--win-ctrl-icon:        #1e293b;
+
+		--topbar-bg:      rgba(241, 245, 249, 0.96);
+		--topbar-border:  #e2e8f0;
+		--topbar-text:    #1e293b;
+		--topbar-icon:    #475569;
+		--topbar-hover:   rgba(59, 130, 246, 0.1);
+
+		--dock-bg:          rgba(248, 250, 252, 0.92);
+		--dock-border:      rgba(203, 213, 225, 0.8);
+		--dock-icon:        #475569;
+		--dock-hover:       rgba(59, 130, 246, 0.1);
+		--dock-active-bg:   rgba(59, 130, 246, 0.1);
+		--dock-focused-bg:  rgba(59, 130, 246, 0.18);
+
+		--desktop-icon-color: #3b82f6;
+		--desktop-icon-text:  #1e293b;
+
+		--term-bg:      #1e1e2e;
+		--term-text:    #cdd6f4;
+		--fm-dir-color: #e0af68;
+		--battery-fill: #22c55e;
 	}
 
 	*, *::before, *::after {
@@ -88,7 +137,7 @@
 		display: contents;
 	}
 
-	/* Global scrollbar styling */
+	/* Global scrollbar */
 	::-webkit-scrollbar { width: 6px; height: 6px; }
 	::-webkit-scrollbar-track { background: transparent; }
 	::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }

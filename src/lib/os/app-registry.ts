@@ -20,7 +20,7 @@ export interface AppDefinition {
 	/** Only one instance allowed at a time */
 	singleton: boolean;
 	/** Mount the app into a DOM container. Returns a cleanup function. */
-	mount(container: HTMLElement, ctx: AppContext): () => void;
+	mount(container: HTMLElement, ctx: AppContext, props?: Record<string, unknown>): () => void;
 }
 
 const registry = new Map<string, AppDefinition>();

@@ -4,6 +4,8 @@
 	import { wm } from '$lib/os/window-manager.svelte.js';
 	import { collapseTilde } from '$lib/vfs/path-utils.js';
 	import type { OutputLine } from './types.js';
+	import { lessonProgress } from '$lib/apps/lessons/store.svelte.js';
+	import { appSettings } from '$lib/os/settings.svelte.js';
 
 	let { ctx }: { ctx: AppContext } = $props();
 
@@ -113,6 +115,9 @@
 			saveHistory(historyLog);
 		}
 
+		// Record for lesson validation
+		lessonProgress.recordCommand(input);
+
 		const cmdCtx = {
 			fs: ctx.fs,
 			permCtx: ctx.permCtx,
@@ -121,7 +126,11 @@
 			env: { HOME, USER: ctx.user, TERM: 'xterm-256color' },
 			history: historyLog,
 			openApp: (appId: string, opts?: { file?: string }) => {
-				wm.open(appId, opts?.file ? { title: opts.file.split('/').pop() } : undefined);
+				if (opts?.file) {
+					wm.open(appId, { title: opts.file.split('/').pop(), file: opts.file });
+				} else {
+					wm.open(appId);
+				}
 			}
 		};
 
@@ -173,11 +182,13 @@
 <div class="terminal" onclick={() => inputEl?.focus()}>
 	<div class="term-output" bind:this={outputEl} aria-live="polite" aria-label="Terminal output">
 		{#each lines as line, i (i)}
-			{#if line.html}
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				<div class="tline {line.class ?? ''}">{@html line.text}</div>
-			{:else}
-				<div class="tline {line.class ?? ''}">{line.text}</div>
+			{#if line.class !== 'tip' || appSettings.showTips}
+				{#if line.html}
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					<div class="tline {line.class ?? ''}">{@html line.text}</div>
+				{:else}
+					<div class="tline {line.class ?? ''}">{line.text}</div>
+				{/if}
 			{/if}
 		{/each}
 	</div>

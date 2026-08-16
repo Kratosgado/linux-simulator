@@ -2,7 +2,8 @@
 	import { wm } from '$lib/os/window-manager.svelte.js';
 	import type { AppContext } from '$lib/os/app-registry.js';
 	import Window from './Window.svelte';
-	import Taskbar from './Taskbar.svelte';
+	import TopBar from './TopBar.svelte';
+	import Dock from './Dock.svelte';
 
 	let { ctx }: { ctx: AppContext } = $props();
 
@@ -31,9 +32,10 @@
 	}
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="desktop-root">
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<TopBar />
+
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div
 		class="desktop-surface"
 		oncontextmenu={onContextMenu}
@@ -78,7 +80,7 @@
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
 				class="context-menu"
-				style="left:{Math.min(contextMenu.x, window.innerWidth - 180)}px;top:{Math.min(contextMenu.y, window.innerHeight - 160)}px"
+				style="left:{Math.min(contextMenu.x, window.innerWidth - 180)}px;top:{Math.min(contextMenu.y, window.innerHeight - 200)}px"
 				role="menu"
 				onclick={(e) => e.stopPropagation()}
 			>
@@ -99,7 +101,7 @@
 		{/if}
 	</div>
 
-	<Taskbar />
+	<Dock />
 </div>
 
 <style>
@@ -119,11 +121,11 @@
 
 	.desktop-icons {
 		position: absolute;
-		top: 16px;
-		right: 16px;
+		top: 12px;
+		right: 12px;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 6px;
 		z-index: 1;
 	}
 
@@ -137,7 +139,7 @@
 		border: 1px solid transparent;
 		background: transparent;
 		cursor: pointer;
-		width: 76px;
+		width: 72px;
 		text-align: center;
 		transition: background 0.1s, border-color 0.1s;
 		color: var(--desktop-icon-text);
@@ -152,8 +154,8 @@
 	}
 
 	.di-graphic {
-		width: 40px;
-		height: 40px;
+		width: 38px;
+		height: 38px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -166,7 +168,7 @@
 	}
 
 	.di-label {
-		font-size: 0.7rem;
+		font-size: 0.68rem;
 		line-height: 1.2;
 		color: var(--desktop-icon-text);
 		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);

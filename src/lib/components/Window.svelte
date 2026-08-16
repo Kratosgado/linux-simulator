@@ -10,7 +10,7 @@
 
 	$effect(() => {
 		if (!contentEl || !app) return;
-		const cleanup = app.mount(contentEl, ctx);
+		const cleanup = app.mount(contentEl, ctx, { ...(win.initialProps ?? {}), winId: win.id });
 		return cleanup;
 	});
 

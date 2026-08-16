@@ -59,6 +59,15 @@ export class VirtualFileSystem {
 		this.emit({ kind: 'create', path: '/' });
 	}
 
+	importSnapshot(snapshot: FsSnapshot): void {
+		if (!snapshot?.root || typeof snapshot.version !== 'number') {
+			throw new Error('Invalid filesystem snapshot');
+		}
+		this.root = structuredClone(snapshot.root);
+		this.flush();
+		this.emit({ kind: 'create', path: '/' });
+	}
+
 	// ── Internal traversal ──────────────────────────────────────────────────
 
 	private traverseToParent(absPath: string): { parent: DirNode; name: string } {

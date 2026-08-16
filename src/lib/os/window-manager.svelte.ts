@@ -16,6 +16,7 @@ export interface WindowState {
 	restoreWidth: number;
 	restoreHeight: number;
 	zIndex: number;
+	initialProps?: Record<string, unknown>;
 }
 
 const LAYOUT_KEY = 'linux-sim-wm-layout';
@@ -26,7 +27,7 @@ class WindowManager {
 	private nextZ = 100;
 	private idCounter = 0;
 
-	open(appId: string, opts?: { title?: string; x?: number; y?: number }): string | null {
+	open(appId: string, opts?: { title?: string; x?: number; y?: number; file?: string }): string | null {
 		const app = getApp(appId);
 		if (!app) return null;
 
@@ -57,7 +58,8 @@ class WindowManager {
 			restoreY: y,
 			restoreWidth: app.defaultWidth,
 			restoreHeight: app.defaultHeight,
-			zIndex: ++this.nextZ
+			zIndex: ++this.nextZ,
+			initialProps: opts?.file ? { file: opts.file } : undefined
 		};
 		this.windows.push(win);
 		this.focusedId = id;
@@ -120,7 +122,7 @@ class WindowManager {
 			win.x = 0;
 			win.y = 0;
 			win.width = surface?.clientWidth ?? window.innerWidth;
-			win.height = surface?.clientHeight ?? window.innerHeight - 48;
+			win.height = surface?.clientHeight ?? window.innerHeight - 28;
 			win.maximized = true;
 		}
 		this.saveLayout();

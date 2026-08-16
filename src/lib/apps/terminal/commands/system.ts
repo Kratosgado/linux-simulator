@@ -164,7 +164,7 @@ export const sudo: CommandHandler = (args, ctx) => {
 export const man: CommandHandler = (args, ctx) => {
 	if (!args[0]) return { output: [{ text: 'What manual page do you want?', class: 'error' }], exitCode: 1 };
 	const cmd = args[0];
-	const manPath = `/usr/share/doc/man-${cmd}.txt`;
+	const manPath = `/usr/share/man/man-${cmd}.txt`;
 	try {
 		const content = ctx.fs.readFile(manPath);
 		return { output: content.split('\n').map((t) => ({ text: t })), exitCode: 0 };

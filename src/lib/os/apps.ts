@@ -2,7 +2,9 @@ import { mount, unmount } from 'svelte';
 import { registerApp } from './app-registry.js';
 import Terminal from '../apps/terminal/Terminal.svelte';
 import FileManager from '../apps/file-manager/FileManager.svelte';
-import Placeholder from '../apps/placeholder/Placeholder.svelte';
+import TextEditor from '../apps/text-editor/TextEditor.svelte';
+import Lessons from '../apps/lessons/Lessons.svelte';
+import Settings from '../apps/settings/Settings.svelte';
 
 const icons = {
 	terminal: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="3" width="16" height="14" rx="2"/><polyline points="5,8 8,10 5,12" stroke-linecap="round" stroke-linejoin="round"/><line x1="9" y1="12" x2="14" y2="12" stroke-linecap="round"/></svg>`,
@@ -22,7 +24,7 @@ export function registerAllApps(): void {
 		minWidth: 380,
 		minHeight: 220,
 		singleton: false,
-		mount(container, ctx) {
+		mount(container, ctx, props) {
 			const instance = mount(Terminal, { target: container, props: { ctx } });
 			return () => unmount(instance);
 		}
@@ -37,7 +39,7 @@ export function registerAllApps(): void {
 		minWidth: 400,
 		minHeight: 300,
 		singleton: true,
-		mount(container, ctx) {
+		mount(container, ctx, props) {
 			const instance = mount(FileManager, { target: container, props: { ctx } });
 			return () => unmount(instance);
 		}
@@ -47,16 +49,15 @@ export function registerAllApps(): void {
 		id: 'text-editor',
 		title: 'Text Editor',
 		icon: icons.textEditor,
-		defaultWidth: 640,
-		defaultHeight: 480,
+		defaultWidth: 660,
+		defaultHeight: 500,
 		minWidth: 360,
-		minHeight: 240,
+		minHeight: 260,
 		singleton: false,
-		mount(container, _ctx) {
-			const instance = mount(Placeholder, {
-				target: container,
-				props: { title: 'Text Editor — coming in Milestone 5' }
-			});
+		mount(container, ctx, props) {
+			const file = typeof props?.file === 'string' ? props.file : null;
+			const winId = typeof props?.winId === 'string' ? props.winId : null;
+			const instance = mount(TextEditor, { target: container, props: { ctx, file, winId } });
 			return () => unmount(instance);
 		}
 	});
@@ -65,16 +66,13 @@ export function registerAllApps(): void {
 		id: 'lessons',
 		title: 'Lessons',
 		icon: icons.lessons,
-		defaultWidth: 700,
-		defaultHeight: 540,
-		minWidth: 420,
-		minHeight: 300,
+		defaultWidth: 760,
+		defaultHeight: 560,
+		minWidth: 480,
+		minHeight: 340,
 		singleton: true,
-		mount(container, _ctx) {
-			const instance = mount(Placeholder, {
-				target: container,
-				props: { title: 'Lessons — coming in Milestone 7' }
-			});
+		mount(container, ctx, props) {
+			const instance = mount(Lessons, { target: container, props: { ctx } });
 			return () => unmount(instance);
 		}
 	});
@@ -84,15 +82,12 @@ export function registerAllApps(): void {
 		title: 'Settings',
 		icon: icons.settings,
 		defaultWidth: 560,
-		defaultHeight: 440,
-		minWidth: 360,
-		minHeight: 280,
+		defaultHeight: 460,
+		minWidth: 380,
+		minHeight: 300,
 		singleton: true,
-		mount(container, _ctx) {
-			const instance = mount(Placeholder, {
-				target: container,
-				props: { title: 'Settings — coming in Milestone 8' }
-			});
+		mount(container, ctx, props) {
+			const instance = mount(Settings, { target: container, props: { ctx } });
 			return () => unmount(instance);
 		}
 	});
