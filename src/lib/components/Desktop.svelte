@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { wm } from '$lib/os/window-manager.svelte.js';
 	import { sessionStore } from '$lib/os/session.svelte.js';
+	import { appSettings } from '$lib/os/settings.svelte.js';
 	import type { AppContext } from '$lib/os/app-registry.js';
 	import Window from './Window.svelte';
 	import TopBar from './TopBar.svelte';
@@ -164,6 +165,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div
 		class="desktop-surface"
+		style="background: {appSettings.wallpaper}"
 		oncontextmenu={onContextMenu}
 		onclick={closeMenu}
 		onkeydown={(e) => e.key === 'Escape' && closeMenu()}

@@ -11,6 +11,7 @@
 	let importSuccess = $state(false);
 
 	const wallpapers = [
+		{ id: 'default', label: 'Tokyo Night Sky (default)', value: 'url(/wallpaper.svg) center / cover no-repeat' },
 		{ id: 'tokyo', label: 'Tokyo Night', value: 'linear-gradient(135deg, #1a1b26 0%, #1f2335 100%)' },
 		{ id: 'ocean', label: 'Ocean Blue', value: 'linear-gradient(135deg, #0d1b2a 0%, #1e3a5f 100%)' },
 		{ id: 'forest', label: 'Forest', value: 'linear-gradient(135deg, #0f1f0f 0%, #1a3a20 100%)' },
@@ -167,8 +168,22 @@
 
 			<section class="settings-section" aria-labelledby="wallpaper-heading">
 				<h3 id="wallpaper-heading" class="section-title">Wallpaper</h3>
+
+				<!-- Featured default wallpaper -->
+				<button
+					class="wallpaper-featured"
+					class:selected={appSettings.wallpaper === wallpapers[0].value}
+					onclick={() => applyWallpaper(wallpapers[0].value)}
+					title={wallpapers[0].label}
+					aria-label="{wallpapers[0].label}{appSettings.wallpaper === wallpapers[0].value ? ' (selected)' : ''}"
+				>
+					<img src="/wallpaper.svg" alt="" class="featured-img" aria-hidden="true"/>
+					<span class="featured-label">{wallpapers[0].label}</span>
+				</button>
+
+				<!-- Gradient / color swatches -->
 				<div class="wallpaper-grid">
-					{#each wallpapers as wp (wp.id)}
+					{#each wallpapers.slice(1) as wp (wp.id)}
 						<button
 							class="wallpaper-swatch"
 							class:selected={appSettings.wallpaper === wp.value}
@@ -412,6 +427,44 @@
 	.light-preview { background: #f8f9fa; }
 	.light-preview .preview-titlebar { height: 12px; background: #e8eaed; }
 	.light-preview .preview-body { flex: 1; height: 44px; background: #f8f9fa; }
+
+	/* Wallpaper */
+	.wallpaper-featured {
+		width: 100%;
+		height: 88px;
+		border-radius: 8px;
+		border: 2px solid var(--border);
+		cursor: pointer;
+		margin-bottom: 10px;
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		align-items: flex-end;
+		padding: 0;
+		transition: border-color 0.15s;
+	}
+	.wallpaper-featured:hover { border-color: var(--accent); }
+	.wallpaper-featured.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+
+	.featured-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		pointer-events: none;
+	}
+
+	.featured-label {
+		position: relative;
+		width: 100%;
+		text-align: left;
+		padding: 4px 10px;
+		font-size: 0.72rem;
+		color: #c0caf5;
+		background: rgba(4, 5, 8, 0.6);
+		backdrop-filter: blur(4px);
+	}
 
 	/* Wallpaper grid */
 	.wallpaper-grid {

@@ -5,13 +5,11 @@ class AppSettings {
 	showTips = $state(true);
 	soundsEnabled = $state(false);
 	terminalBell = $state(false);
-	wallpaper = $state<string>('');
+	wallpaper = $state<string>('url(/wallpaper.svg) center / cover no-repeat');
 
 	constructor() {
 		this.load();
-		if (this.wallpaper) {
-			document.documentElement.style.setProperty('--desktop-bg', this.wallpaper);
-		}
+		document.documentElement.style.setProperty('--desktop-bg', this.wallpaper);
 	}
 
 	private load() {
