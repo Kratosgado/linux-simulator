@@ -5,6 +5,8 @@
 	import { registerAllApps } from '$lib/os/apps.js';
 	import { PINNED_APP_IDS } from '$lib/os/app-registry.js';
 	import Desktop from '$lib/components/Desktop.svelte';
+	import LockScreen from '$lib/components/LockScreen.svelte';
+	import NotificationToast from '$lib/components/NotificationToast.svelte';
 
 	onMount(async () => {
 		registerAllApps();
@@ -19,6 +21,8 @@
 
 {#if simCtx.initialized}
 	<Desktop ctx={simCtx} />
+	<LockScreen />
+	<NotificationToast />
 {:else}
 	<div class="boot-screen" aria-label="Loading Linux Simulator" role="status">
 		<div class="boot-inner">

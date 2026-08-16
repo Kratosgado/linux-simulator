@@ -178,3 +178,123 @@ export const man: CommandHandler = (args, ctx) => {
 		};
 	}
 };
+
+export const vim: CommandHandler = (args, ctx) => nano(args, ctx);
+export const vi: CommandHandler = (args, ctx) => nano(args, ctx);
+
+export const env: CommandHandler = (_args, ctx) => {
+	const vars: Record<string, string> = {
+		PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+		SHELL: '/bin/bash',
+		HOME: ctx.env.HOME ?? '/home/student',
+		USER: ctx.env.USER ?? 'student',
+		TERM: ctx.env.TERM ?? 'xterm-256color',
+		LANG: 'en_US.UTF-8',
+		PWD: ctx.cwd,
+		...ctx.env
+	};
+	return {
+		output: Object.entries(vars).map(([k, v]) => ({ text: `${k}=${v}` })),
+		exitCode: 0
+	};
+};
+
+export const printenv: CommandHandler = (args, ctx) => {
+	if (args.length === 0) return env(args, ctx);
+	const out: OutputLine[] = [];
+	const allVars: Record<string, string> = {
+		PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+		SHELL: '/bin/bash',
+		HOME: ctx.env.HOME ?? '/home/student',
+		USER: ctx.env.USER ?? 'student',
+		TERM: ctx.env.TERM ?? 'xterm-256color',
+		LANG: 'en_US.UTF-8',
+		PWD: ctx.cwd,
+		...ctx.env
+	};
+	for (const key of args) {
+		if (key in allVars) {
+			out.push({ text: allVars[key] });
+		}
+	}
+	return { output: out, exitCode: 0 };
+};
+
+const KNOWN_COMMANDS = new Set([
+	'bash', 'sh', 'ls', 'cat', 'grep', 'find', 'pwd', 'cd', 'mkdir', 'rm',
+	'rmdir', 'cp', 'mv', 'touch', 'chmod', 'chown', 'sudo', 'nano', 'vim',
+	'vi', 'git', 'curl', 'wget', 'ping', 'apt', 'apt-get', 'python3',
+	'python', 'node', 'npm', 'tar', 'gzip', 'gunzip', 'zip', 'unzip',
+	'ssh', 'scp', 'rsync', 'ps', 'top', 'htop', 'kill', 'df', 'du',
+	'head', 'tail', 'wc', 'sort', 'uniq', 'echo', 'printf', 'date',
+	'hostname', 'uname', 'id', 'whoami', 'history', 'man', 'help',
+	'clear', 'exit', 'env', 'printenv', 'which', 'tree', 'file'
+]);
+
+export const which: CommandHandler = (args) => {
+	if (!args[0]) {
+		return { output: [{ text: 'which: missing argument', class: 'error' }], exitCode: 1 };
+	}
+	const out: OutputLine[] = [];
+	let exitCode = 0;
+	for (const cmd of args) {
+		if (KNOWN_COMMANDS.has(cmd)) {
+			out.push({ text: `/usr/bin/${cmd}` });
+		} else {
+			out.push({ text: `${cmd}: not found`, class: 'error' });
+			exitCode = 1;
+		}
+	}
+	return { output: out, exitCode };
+};
+
+export const xdgOpen: CommandHandler = (args, ctx) => {
+	if (!args[0]) {
+		return { output: [{ text: 'xdg-open: missing argument', class: 'error' }], exitCode: 1 };
+	}
+	const abs = resolvePath(ctx.cwd, args[0]);
+	try {
+		const node = ctx.fs.stat(abs);
+		if (node.type === 'dir') {
+			ctx.openApp('file-manager', { file: abs });
+			return { output: [{ text: `Opening directory ${abs}…`, class: 'info' }], exitCode: 0 };
+		}
+		ctx.openApp('text-editor', { file: abs });
+		return { output: [{ text: `Opening ${abs} in Text Editor…`, class: 'info' }], exitCode: 0 };
+	} catch {
+		return { output: [{ text: `xdg-open: ${args[0]}: No such file or directory`, class: 'error' }], exitCode: 1 };
+	}
+};
+
+export const kill: CommandHandler = (args) => {
+	const pid = args.filter((a) => !a.startsWith('-'))[0];
+	if (!pid) {
+		return { output: [{ text: 'Usage: kill <pid>', class: 'error' }], exitCode: 1 };
+	}
+	if (!/^\d+$/.test(pid)) {
+		return { output: [{ text: `kill: ${pid}: arguments must be process or job IDs`, class: 'error' }], exitCode: 1 };
+	}
+	return {
+		output: [
+			{ text: `Sent SIGTERM to process ${pid}. (simulated — no real process was affected)`, class: 'info' }
+		],
+		exitCode: 0
+	};
+};
+
+export const htop: CommandHandler = () => {
+	const now = new Date().toLocaleTimeString();
+	const out: OutputLine[] = [
+		{ text: `  1  [|||                    2.1%]   Tasks: 3, 0 thr; 1 running` },
+		{ text: `  Mem[|||||||||||||||||  412M/8.00G]   Load average: 0.01 0.02 0.00` },
+		{ text: `  Swp[                    0K/0K  ]   Uptime: 1 day, 02:34:12` },
+		{ text: '' },
+		{ text: `  PID USER       PRI  NI  VIRT   RES   SHR S  CPU%  MEM%   TIME+  Command` },
+		{ text: ` 1001 student     20   0  128M  8192  4096 S   0.3   0.1  0:01.23 linux-sim` },
+		{ text: `    1 root        20   0   52M  3200  1600 S   0.0   0.0  0:00.89 systemd` },
+		{ text: `  842 student     20   0   10M  1024   512 S   0.0   0.0  0:00.04 bash` },
+		{ text: '' },
+		{ text: `Snapshot at ${now}. This is a static snapshot. Press q to quit htop (just run another command).`, class: 'info' }
+	];
+	return { output: out, exitCode: 0 };
+};

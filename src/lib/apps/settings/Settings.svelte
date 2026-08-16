@@ -174,9 +174,45 @@
 			</section>
 
 			<section class="settings-section">
+				<h3 class="section-title">Sounds</h3>
+				<label class="toggle-row">
+					<div class="toggle-info">
+						<span class="toggle-label">System sounds</span>
+						<span class="toggle-desc">Play audio feedback for window open/close and notifications</span>
+					</div>
+					<button
+						class="toggle-btn"
+						class:on={appSettings.soundsEnabled}
+						onclick={() => appSettings.setSoundsEnabled(!appSettings.soundsEnabled)}
+						role="switch"
+						aria-checked={appSettings.soundsEnabled}
+						aria-label="Toggle system sounds"
+					>
+						<span class="toggle-thumb"></span>
+					</button>
+				</label>
+				<label class="toggle-row" style="margin-top: 10px;">
+					<div class="toggle-info">
+						<span class="toggle-label">Terminal bell</span>
+						<span class="toggle-desc">Play a tone when the terminal bell character is output</span>
+					</div>
+					<button
+						class="toggle-btn"
+						class:on={appSettings.terminalBell}
+						onclick={() => appSettings.setTerminalBell(!appSettings.terminalBell)}
+						role="switch"
+						aria-checked={appSettings.terminalBell}
+						aria-label="Toggle terminal bell"
+					>
+						<span class="toggle-thumb"></span>
+					</button>
+				</label>
+			</section>
+
+			<section class="settings-section">
 				<h3 class="section-title">About</h3>
 				<div class="about-info">
-					<div class="about-row"><span class="about-key">Version</span><span class="about-val">1.0.0</span></div>
+					<div class="about-row"><span class="about-key">Version</span><span class="about-val">1.1.0</span></div>
 					<div class="about-row"><span class="about-key">User</span><span class="about-val">student</span></div>
 					<div class="about-row"><span class="about-key">Hostname</span><span class="about-val">linux-sim</span></div>
 					<div class="about-row"><span class="about-key">Kernel</span><span class="about-val">6.1.0-sim</span></div>

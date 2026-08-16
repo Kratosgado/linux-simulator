@@ -5,8 +5,71 @@ import { mkdir, touch, rm, rmdir, cp, mv } from './commands/files.js';
 import { cat, head, tail, echo, grep, wc, sort, uniq } from './commands/content.js';
 import {
 	whoami, id, date, hostname, uname, df, ps, top, historyCmd,
-	clear, help, exitCmd, nano, chmod, chown, sudo, man
+	clear, help, exitCmd, nano, chmod, chown, sudo, man,
+	vim, vi, env, printenv, which, xdgOpen, kill, htop
 } from './commands/system.js';
+import { ping, curl, wget } from './commands/network.js';
+import { apt, aptGet } from './commands/packages.js';
+import { git } from './commands/git.js';
+
+// ── ssh command ───────────────────────────────────────────────────────────────
+
+const ssh: CommandHandler = (args) => {
+	const target = args.filter((a) => !a.startsWith('-'))[0] ?? 'localhost';
+	return {
+		output: [],
+		exitCode: 0,
+		openNewTab: {
+			message: `Connected to linux-sim via SSH (simulated).\nType 'exit' to close this session.\n\nWelcome to Linux Simulator SSH — ${target}`
+		}
+	};
+};
+
+// ── more / less pager ─────────────────────────────────────────────────────────
+
+const less: CommandHandler = (args, ctx) => {
+	if (!args.length && ctx.stdin === undefined) {
+		return { output: [{ text: 'less: missing file operand', class: 'error' }], exitCode: 1 };
+	}
+	let content: string;
+	if (args.length > 0) {
+		const abs = resolvePath(ctx.cwd, args[0]);
+		try {
+			content = ctx.fs.readFile(abs, ctx.permCtx);
+		} catch {
+			return { output: [{ text: `less: ${args[0]}: No such file or directory`, class: 'error' }], exitCode: 1 };
+		}
+	} else {
+		content = ctx.stdin ?? '';
+	}
+	const lines = content.split('\n');
+	return { output: [], exitCode: 0, pager: lines };
+};
+
+const more: CommandHandler = (args, ctx) => less(args, ctx);
+
+// ── export builtin ────────────────────────────────────────────────────────────
+
+const exportCmd: CommandHandler = (args, ctx) => {
+	if (!args.length) {
+		return {
+			output: Object.entries(ctx.env).map(([k, v]) => ({ text: `export ${k}="${v}"` })),
+			exitCode: 0
+		};
+	}
+	const out: OutputLine[] = [];
+	for (const arg of args) {
+		const eqIdx = arg.indexOf('=');
+		if (eqIdx === -1) {
+			out.push({ text: `bash: export: ${arg}: not an identifier`, class: 'error' });
+			continue;
+		}
+		const key = arg.slice(0, eqIdx);
+		const value = arg.slice(eqIdx + 1).replace(/^["']|["']$/g, '');
+		ctx.env[key] = value;
+	}
+	return { output: out, exitCode: out.length ? 1 : 0 };
+};
 
 // ── Registry ─────────────────────────────────────────────────────────────────
 
@@ -16,11 +79,19 @@ const COMMANDS: Record<string, CommandHandler> = {
 	cat, head, tail, echo, grep, wc, sort, uniq,
 	whoami, id, date, hostname, uname, df, ps, top,
 	history: historyCmd, clear, help, exit: exitCmd, nano, chmod, chown, sudo, man,
+	vim, vi,
+	env, printenv, which,
+	'xdg-open': xdgOpen,
+	kill, htop,
+	ping, curl, wget,
+	apt, 'apt-get': aptGet,
+	git,
+	ssh,
+	less, more,
+	export: exportCmd,
 	// aliases
 	ll: (args, ctx) => ls(['-la', ...args], ctx),
 	la: (args, ctx) => ls(['-a', ...args], ctx),
-	more: (args, ctx) => cat(args, ctx),
-	less: (args, ctx) => cat(args, ctx),
 	dir: (args, ctx) => ls(args, ctx),
 	md: (args, ctx) => mkdir(['-p', ...args], ctx)
 };
@@ -104,6 +175,44 @@ function parseRedirection(input: string): {
 	return { command: input };
 }
 
+// ── Variable substitution ─────────────────────────────────────────────────────
+
+function substituteVars(line: string, vars: Record<string, string>, ctx: CommandContext): string {
+	return line.replace(/\$([A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})/g, (_, name) => {
+		const key = name.startsWith('{') ? name.slice(1, -1) : name;
+		return vars[key] ?? ctx.env[key] ?? '';
+	});
+}
+
+// ── Shell script execution ────────────────────────────────────────────────────
+
+function runScript(content: string, ctx: CommandContext): CommandResult {
+	const rawLines = content.split('\n');
+	const out: OutputLine[] = [];
+	const localVars: Record<string, string> = {};
+
+	for (let i = 0; i < rawLines.length; i++) {
+		let line = rawLines[i].trim();
+		if (!line) continue;
+		if (i === 0 && line.startsWith('#!')) continue;
+		if (line.startsWith('#')) continue;
+
+		line = substituteVars(line, localVars, ctx);
+
+		// Variable assignment
+		const assignMatch = line.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
+		if (assignMatch && !line.includes(' ')) {
+			localVars[assignMatch[1]] = assignMatch[2].replace(/^["']|["']$/g, '');
+			continue;
+		}
+
+		const result = execute(line, ctx);
+		out.push(...result.output);
+	}
+
+	return { output: out, exitCode: 0 };
+}
+
 // ── Tab completion ────────────────────────────────────────────────────────────
 
 export interface TabResult {
@@ -182,6 +291,41 @@ function runOne(segment: string, ctx: CommandContext, stdin?: string): CommandRe
 
 	const expandedCtx: CommandContext = { ...ctx, stdin };
 
+	// Shell script execution: bash script.sh, sh script.sh, ./script.sh
+	if ((cmd === 'bash' || cmd === 'sh') && args[0]) {
+		const scriptPath = resolvePath(ctx.cwd, args[0]);
+		try {
+			const content = ctx.fs.readFile(scriptPath, ctx.permCtx);
+			return runScript(content, ctx);
+		} catch {
+			return { output: [{ text: `${cmd}: ${args[0]}: No such file or directory`, class: 'error' }], exitCode: 1 };
+		}
+	}
+
+	if (cmd.startsWith('./') && cmd.endsWith('.sh')) {
+		const scriptPath = resolvePath(ctx.cwd, cmd);
+		try {
+			const content = ctx.fs.readFile(scriptPath, ctx.permCtx);
+			return runScript(content, ctx);
+		} catch {
+			return { output: [{ text: `bash: ${cmd}: No such file or directory`, class: 'error' }], exitCode: 1 };
+		}
+	}
+
+	// source / . builtin
+	if (cmd === 'source' || cmd === '.') {
+		if (!args[0]) {
+			return { output: [{ text: 'source: filename argument required', class: 'error' }], exitCode: 1 };
+		}
+		const scriptPath = resolvePath(ctx.cwd, args[0]);
+		try {
+			const content = ctx.fs.readFile(scriptPath, ctx.permCtx);
+			return runScript(content, ctx);
+		} catch {
+			return { output: [{ text: `source: ${args[0]}: No such file or directory`, class: 'error' }], exitCode: 1 };
+		}
+	}
+
 	const handler = COMMANDS[cmd];
 	if (!handler) {
 		const hint = suggest(cmd);
@@ -227,14 +371,8 @@ function runPipeline(pipelineStr: string, ctx: CommandContext): CommandResult {
 	let lastResult: CommandResult = { output: [], exitCode: 0 };
 
 	for (let i = 0; i < stages.length; i++) {
-		const tokens = tokenize(stages[i]);
-		const cmd = tokens[0] ?? '';
 		const isLast = i === stages.length - 1;
-
-		if (!isLast && !PIPE_WHITELIST.has(cmd)) {
-			// Non-whitelisted command in a pipe — run it but pass stdout forward
-		}
-
+		void isLast;
 		lastResult = runOne(stages[i], ctx, stdin);
 		stdin = lastResult.output.map((l) => l.text).join('\n');
 	}

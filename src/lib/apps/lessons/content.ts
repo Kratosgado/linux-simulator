@@ -305,6 +305,190 @@ export const LESSONS: Lesson[] = [
         checks: [{ type: 'manual-confirm', description: 'Reviewed the final result' }]
       }
     ]
+  },
+  {
+    id: 'lesson-10',
+    title: 'Shell Scripting',
+    description: 'Write and execute shell scripts to automate tasks.',
+    icon: '📜',
+    steps: [
+      {
+        id: 'l10-s1',
+        instruction: 'Create a script file: <code>echo \'#!/bin/bash\' > hello.sh</code>. The first line (<code>#!/bin/bash</code>) is called a shebang — it tells the OS which interpreter to use.',
+        hint: 'The shebang must be the very first line of the script.',
+        checks: [{ type: 'command-run', pattern: '^echo\\s+.+>\\s*hello\\.sh', description: 'Create hello.sh' }]
+      },
+      {
+        id: 'l10-s2',
+        instruction: 'Append the command: <code>echo \'echo "Hello, World!"\' >> hello.sh</code>',
+        hint: '>> appends without overwriting the shebang line.',
+        checks: [{ type: 'command-run', pattern: '>>\\s*hello\\.sh', description: 'Append to hello.sh' }]
+      },
+      {
+        id: 'l10-s3',
+        instruction: 'Make the script executable: <code>chmod +x hello.sh</code>',
+        hint: '+x adds the execute permission bit.',
+        checks: [{ type: 'command-run', pattern: '^chmod\\s+\\+x\\s+hello\\.sh', description: 'chmod +x hello.sh' }]
+      },
+      {
+        id: 'l10-s4',
+        instruction: 'Run the script: <code>bash hello.sh</code>',
+        hint: 'You should see "Hello, World!" printed.',
+        checks: [{ type: 'command-run', pattern: '^bash\\s+hello\\.sh', description: 'Run hello.sh' }]
+      },
+      {
+        id: 'l10-s5',
+        instruction: 'Create a script with a variable: <code>echo \'#!/bin/bash\\nNAME="student"\\necho "Hello, $NAME!"\' > greet.sh && bash greet.sh</code>',
+        hint: 'Variables in bash are set with NAME=value and read with $NAME.',
+        checks: [{ type: 'command-run', pattern: '^bash\\s+greet\\.sh|greet\\.sh', description: 'Run greet.sh' }]
+      }
+    ]
+  },
+  {
+    id: 'lesson-11',
+    title: 'Package Management',
+    description: 'Install, update, and remove software packages with apt.',
+    icon: '📦',
+    steps: [
+      {
+        id: 'l11-s1',
+        instruction: 'Update the package list: <code>apt update</code>. This syncs the local index with remote repositories.',
+        hint: 'Always run apt update before installing packages.',
+        checks: [{ type: 'command-run', pattern: '^apt\\s+update', description: 'Run apt update' }]
+      },
+      {
+        id: 'l11-s2',
+        instruction: 'Install a package: <code>apt install vim</code>',
+        hint: 'apt install downloads and installs the named package.',
+        checks: [{ type: 'command-run', pattern: '^apt\\s+install\\s+vim', description: 'apt install vim' }]
+      },
+      {
+        id: 'l11-s3',
+        instruction: 'Check installed packages: <code>apt list --installed</code>',
+        hint: 'This shows all packages currently installed on the system.',
+        checks: [{ type: 'command-run', pattern: '^apt\\s+list', description: 'apt list --installed' }]
+      },
+      {
+        id: 'l11-s4',
+        instruction: 'Remove a package: <code>apt remove vim</code>',
+        hint: 'apt remove uninstalls the package but keeps config files. Use apt purge to remove config files too.',
+        checks: [{ type: 'command-run', pattern: '^apt\\s+remove\\s+vim', description: 'apt remove vim' }]
+      }
+    ]
+  },
+  {
+    id: 'lesson-12',
+    title: 'Networking',
+    description: 'Test connectivity and transfer data over the network.',
+    icon: '🌐',
+    steps: [
+      {
+        id: 'l12-s1',
+        instruction: 'Test connectivity: <code>ping google.com</code>. ping sends ICMP echo requests and measures round-trip time.',
+        hint: 'ping is the quickest way to check if a host is reachable.',
+        checks: [{ type: 'command-run', pattern: '^ping\\s+', description: 'Run ping' }]
+      },
+      {
+        id: 'l12-s2',
+        instruction: 'Fetch a URL: <code>curl https://example.com</code>. curl transfers data using HTTP, HTTPS, FTP, and many other protocols.',
+        hint: 'curl prints the response body to stdout by default.',
+        checks: [{ type: 'command-run', pattern: '^curl\\s+', description: 'Run curl' }]
+      },
+      {
+        id: 'l12-s3',
+        instruction: 'Download a file: <code>wget https://example.com/file.txt</code>. Unlike curl, wget saves to disk by default and supports recursive downloads.',
+        hint: 'Use curl for scripting; use wget for straightforward file downloads.',
+        checks: [{ type: 'command-run', pattern: '^wget\\s+', description: 'Run wget' }]
+      },
+      {
+        id: 'l12-s4',
+        instruction: 'Check your hostname: <code>hostname</code>',
+        hint: 'The hostname identifies your machine on the network.',
+        checks: [{ type: 'command-run', pattern: '^hostname$', description: 'Run hostname' }]
+      }
+    ]
+  },
+  {
+    id: 'lesson-13',
+    title: 'Version Control with Git',
+    description: 'Track changes to your code with Git.',
+    icon: '🔀',
+    steps: [
+      {
+        id: 'l13-s1',
+        instruction: 'Initialize a repository: <code>mkdir myproject && cd myproject && git init</code>',
+        hint: 'git init creates a hidden .git directory that stores the repository history.',
+        checks: [{ type: 'command-run', pattern: '^git\\s+init|git init', description: 'git init' }]
+      },
+      {
+        id: 'l13-s2',
+        instruction: 'Create a file: <code>echo "# My Project" > README.md</code>',
+        hint: 'README.md is the standard entry-point documentation file.',
+        checks: [{ type: 'command-run', pattern: '>\\s*README\\.md', description: 'Create README.md' }]
+      },
+      {
+        id: 'l13-s3',
+        instruction: 'Stage the file: <code>git add README.md</code>. Staging prepares changes to be included in the next commit.',
+        hint: 'Use git add . to stage all changed files at once.',
+        checks: [{ type: 'command-run', pattern: '^git\\s+add', description: 'git add' }]
+      },
+      {
+        id: 'l13-s4',
+        instruction: 'Commit: <code>git commit -m "Initial commit"</code>. A commit is a permanent snapshot of staged changes.',
+        hint: 'Write commit messages in the imperative mood: "Add feature", not "Added feature".',
+        checks: [{ type: 'command-run', pattern: '^git\\s+commit', description: 'git commit' }]
+      },
+      {
+        id: 'l13-s5',
+        instruction: 'View history: <code>git log</code>',
+        hint: 'git log shows all commits, newest first. Press q to quit.',
+        checks: [{ type: 'command-run', pattern: '^git\\s+log', description: 'git log' }]
+      }
+    ]
+  },
+  {
+    id: 'lesson-14',
+    title: 'Environment & Processes',
+    description: 'Manage environment variables and running processes.',
+    icon: '⚙️',
+    steps: [
+      {
+        id: 'l14-s1',
+        instruction: 'View all environment variables: <code>env</code>',
+        hint: 'Environment variables carry configuration (paths, credentials, locale) inherited by every process.',
+        checks: [{ type: 'command-run', pattern: '^env$', description: 'Run env' }]
+      },
+      {
+        id: 'l14-s2',
+        instruction: 'Set a variable for child processes: <code>export MY_VAR=hello</code>',
+        hint: 'Without export, a variable is only visible in the current shell.',
+        checks: [{ type: 'command-run', pattern: '^export\\s+MY_VAR', description: 'export MY_VAR' }]
+      },
+      {
+        id: 'l14-s3',
+        instruction: 'Verify the variable: <code>printenv MY_VAR</code>',
+        hint: 'printenv prints the value of a single environment variable.',
+        checks: [{ type: 'command-run', pattern: '^printenv\\s+MY_VAR', description: 'printenv MY_VAR' }]
+      },
+      {
+        id: 'l14-s4',
+        instruction: 'View running processes: <code>ps</code>',
+        hint: 'ps shows processes owned by the current user in the current terminal session.',
+        checks: [{ type: 'command-run', pattern: '^ps(\\s|$)', description: 'Run ps' }]
+      },
+      {
+        id: 'l14-s5',
+        instruction: 'Advanced process view: <code>htop</code> (or <code>top</code>)',
+        hint: 'htop is an interactive process viewer with colour and sorting. Press q to quit.',
+        checks: [{ type: 'command-run', pattern: '^htop$|^top$', description: 'Run htop or top' }]
+      },
+      {
+        id: 'l14-s6',
+        instruction: 'Terminate a process (simulated): <code>kill 1001</code>. kill sends a signal — by default SIGTERM — to the process with the given PID.',
+        hint: 'Use kill -9 PID to send SIGKILL, which cannot be caught or ignored.',
+        checks: [{ type: 'command-run', pattern: '^kill\\s+', description: 'Run kill' }]
+      }
+    ]
   }
 ];
 

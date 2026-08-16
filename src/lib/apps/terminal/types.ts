@@ -13,6 +13,10 @@ export interface CommandResult {
 	exitCode: number;
 	/** If true, the terminal clears its scrollback */
 	clear?: boolean;
+	/** If set, the terminal enters pager mode with these lines */
+	pager?: string[];
+	/** If true, the terminal opens a new SSH tab */
+	openNewTab?: { message: string };
 }
 
 export interface CommandContext {
