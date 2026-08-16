@@ -557,6 +557,7 @@
 	.term-input-row {
 		display: flex;
 		align-items: center;
+    border: none;
 		padding: 2px 0 6px;
 	}
 
@@ -579,6 +580,9 @@
 		padding: 0;
 		caret-color: var(--term-text);
 		min-width: 0;
+	}
+	.term-input:focus-visible {
+		outline: none;
 	}
 
 	/* ── Pager ─────────────────────────────────────────────────────────── */

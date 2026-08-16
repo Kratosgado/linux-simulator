@@ -3,13 +3,35 @@
 	import { sessionStore } from '$lib/os/session.svelte.js';
 	import { appSettings } from '$lib/os/settings.svelte.js';
 	import type { AppContext } from '$lib/os/app-registry.js';
+	import type { FsNode } from '$lib/vfs/types.js';
 	import Window from './Window.svelte';
 	import TopBar from './TopBar.svelte';
 	import Dock from './Dock.svelte';
+	import NameDialog from './NameDialog.svelte';
 	let { ctx }: { ctx: AppContext } = $props();
+
+	const DESKTOP_PATH = '/home/student/Desktop';
 
 	interface ContextMenuState { x: number; y: number }
 	let contextMenu = $state<ContextMenuState | null>(null);
+	let modal = $state<{ type: 'file' | 'folder' } | null>(null);
+	let desktopEntries = $state<Array<{ name: string; node: FsNode }>>([]);
+
+	$effect(() => {
+		loadDesktopEntries();
+		const off = ctx.fs.on((event) => {
+			if (event.path.startsWith(DESKTOP_PATH)) loadDesktopEntries();
+		});
+		return off;
+	});
+
+	function loadDesktopEntries() {
+		try {
+			desktopEntries = ctx.fs.readdir(DESKTOP_PATH, ctx.permCtx);
+		} catch {
+			desktopEntries = [];
+		}
+	}
 
 	let activitiesOpen = $state(false);
 	let altTabOpen = $state(false);
@@ -196,6 +218,30 @@
 					<span class="di-label">{icon.label}</span>
 				</button>
 			{/each}
+
+			{#each desktopEntries as entry (entry.name)}
+				<button
+					class="desktop-icon"
+					ondblclick={() => {
+						if (entry.node.type === 'dir') {
+							wm.open('file-manager');
+						} else {
+							wm.open('text-editor', { file: `${DESKTOP_PATH}/${entry.name}` });
+						}
+					}}
+					onclick={(e) => e.stopPropagation()}
+					aria-label={entry.name}
+				>
+					<div class="di-graphic" aria-hidden="true">
+						{#if entry.node.type === 'dir'}
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+						{:else}
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="12" y2="16"/></svg>
+						{/if}
+					</div>
+					<span class="di-label">{entry.name}</span>
+				</button>
+			{/each}
 		</div>
 
 		<!-- Windows -->
@@ -216,17 +262,25 @@
 				<button role="menuitem" onclick={() => menuAction(() => wm.open('file-manager'))}>Open Files</button>
 				<button role="menuitem" onclick={() => menuAction(() => wm.open('settings'))}>Change Wallpaper</button>
 				<hr />
-				<button role="menuitem" onclick={() => menuAction(() => {
-					const name = window.prompt('Folder name:');
-					if (!name?.trim()) return;
-					try { ctx.fs.mkdir(`/home/student/Desktop/${name.trim()}`, ctx.permCtx); } catch { /* ignore */ }
-				})}>New Folder</button>
-				<button role="menuitem" onclick={() => menuAction(() => {
-					const name = window.prompt('File name:');
-					if (!name?.trim()) return;
-					try { ctx.fs.writeFile(`/home/student/Desktop/${name.trim()}`, '', ctx.permCtx); } catch { /* ignore */ }
-				})}>New Text File</button>
+				<button role="menuitem" onclick={() => menuAction(() => { modal = { type: 'folder' }; })}>New Folder</button>
+				<button role="menuitem" onclick={() => menuAction(() => { modal = { type: 'file' }; })}>New Text File</button>
 			</div>
+		{/if}
+
+		<!-- Name dialog for new file/folder -->
+		{#if modal}
+			<NameDialog
+				title={modal.type === 'folder' ? 'New Folder' : 'New File'}
+				placeholder={modal.type === 'folder' ? 'Folder name' : 'File name'}
+				onconfirm={(name) => {
+					try {
+						if (modal!.type === 'folder') ctx.fs.mkdir(`/home/student/Desktop/${name}`, ctx.permCtx);
+						else ctx.fs.writeFile(`/home/student/Desktop/${name}`, '', ctx.permCtx);
+					} catch { /* ignore */ }
+					modal = null;
+				}}
+				oncancel={() => { modal = null; }}
+			/>
 		{/if}
 
 		<!-- Activities Overview Overlay -->

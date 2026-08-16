@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { wm } from '$lib/os/window-manager.svelte.js';
 	import type { AppContext } from '$lib/os/app-registry.js';
+	import NameDialog from '$lib/components/NameDialog.svelte';
 	import { resolvePath, joinPath, dirname, basename, collapseTilde } from '$lib/vfs/path-utils.js';
 	import { formatMode } from '$lib/vfs/permissions.js';
 	import { VfsError, type FsNode } from '$lib/vfs/types.js';
@@ -30,7 +31,7 @@
 	let renaming = $state<string | null>(null);
 	let renameValue = $state('');
 	let error = $state<string | null>(null);
-	let modal = $state<{ type: 'file' | 'folder'; value: string } | null>(null);
+	let modal = $state<{ type: 'file' | 'folder' } | null>(null);
 	let showHidden = $state(false);
 	let searchQuery = $state('');
 	let sortBy = $state<'name' | 'size' | 'modified'>('name');
@@ -188,16 +189,11 @@
 
 	// ── Toolbar actions ──────────────────────────────────────────────────────
 	function openNewModal(type: 'file' | 'folder') {
-		modal = { type, value: '' };
+		modal = { type };
 	}
 
-	function commitModal() {
+	function commitModal(name: string) {
 		if (!modal) return;
-		const name = modal.value.trim();
-		if (!name) {
-			modal = null;
-			return;
-		}
 		try {
 			if (modal.type === 'folder') {
 				ctx.fs.mkdir(joinPath(cwd, name), ctx.permCtx);
@@ -207,10 +203,6 @@
 		} catch (e) {
 			error = e instanceof VfsError ? e.message : String(e);
 		}
-		modal = null;
-	}
-
-	function cancelModal() {
 		modal = null;
 	}
 
@@ -597,31 +589,14 @@
 		{/if}
 	</div>
 
-	<!-- Modal overlay -->
+	<!-- Name dialog for new file/folder -->
 	{#if modal}
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div
-			class="modal-overlay"
-			onclick={(e) => { if (e.target === e.currentTarget) cancelModal(); }}
-			onkeydown={(e) => { if (e.key === 'Escape') cancelModal(); }}
-		>
-			<div class="modal-card" role="dialog" aria-modal="true" aria-label={modal.type === 'folder' ? 'New Folder' : 'New File'}>
-				<h3 class="modal-title">{modal.type === 'folder' ? 'New Folder' : 'New File'}</h3>
-				<!-- svelte-ignore a11y_autofocus -->
-				<input
-					class="modal-input"
-					type="text"
-					placeholder={modal.type === 'folder' ? 'Folder name' : 'File name'}
-					bind:value={modal.value}
-					onkeydown={(e) => { if (e.key === 'Enter') commitModal(); if (e.key === 'Escape') cancelModal(); }}
-					autofocus
-				/>
-				<div class="modal-actions">
-					<button class="modal-btn" onclick={commitModal}>OK</button>
-					<button class="modal-btn modal-cancel" onclick={cancelModal}>Cancel</button>
-				</div>
-			</div>
-		</div>
+		<NameDialog
+			title={modal.type === 'folder' ? 'New Folder' : 'New File'}
+			placeholder={modal.type === 'folder' ? 'Folder name' : 'File name'}
+			onconfirm={commitModal}
+			oncancel={() => { modal = null; }}
+		/>
 	{/if}
 
 	<!-- Context menu -->
@@ -934,63 +909,6 @@
 	.prop-mono { font-family: var(--font-mono); }
 
 	/* Modal overlay */
-	.modal-overlay {
-		position: absolute;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.4);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 1000;
-	}
-	.modal-card {
-		background: var(--surface2);
-		border-radius: 8px;
-		padding: 20px;
-		min-width: 280px;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		border: 1px solid var(--border);
-	}
-	.modal-title {
-		font-size: 0.9rem;
-		font-weight: 600;
-		margin: 0;
-		color: var(--text);
-	}
-	.modal-input {
-		background: var(--surface3);
-		border: 1px solid var(--border);
-		color: var(--text);
-		border-radius: 4px;
-		padding: 6px 10px;
-		font-size: 0.82rem;
-		outline: none;
-		width: 100%;
-		box-sizing: border-box;
-	}
-	.modal-input:focus { border-color: var(--accent); }
-	.modal-actions {
-		display: flex;
-		justify-content: flex-end;
-		gap: 8px;
-	}
-	.modal-btn {
-		padding: 5px 16px;
-		border-radius: 4px;
-		border: 1px solid var(--border);
-		background: var(--accent);
-		color: #fff;
-		font-size: 0.82rem;
-		cursor: pointer;
-	}
-	.modal-btn:hover { opacity: 0.85; }
-	.modal-cancel {
-		background: var(--surface3);
-		color: var(--text);
-	}
-
 	/* Context menu */
 	.context-menu {
 		position: fixed;
