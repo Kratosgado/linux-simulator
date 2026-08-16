@@ -1,5 +1,7 @@
 # Linux Simulator
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/baccc9d5-d5c1-4622-9a2f-337a80eadd11/deploy-status)](https://app.netlify.com/projects/linux-sim/deploys)
+
 A browser-based, offline-first simulation of a Linux desktop environment for beginners. Not a plain terminal emulator — a full desktop: window manager, file manager, text editor, terminal, and a guided lesson system, all sharing one virtual filesystem. Everything persists locally; closing and reopening the tab resumes exactly where you left off.
 
 Built with SvelteKit (Svelte 5 runes mode) + TypeScript + Tailwind CSS v4. Ships as a fully static site with a service worker for offline use.
