@@ -1,42 +1,37 @@
-# sv
+# Linux Simulator
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A browser-based, offline-first simulation of a Linux desktop environment for beginners. Not a plain terminal emulator — a full desktop: window manager, file manager, text editor, terminal, and a guided lesson system, all sharing one virtual filesystem. Everything persists locally; closing and reopening the tab resumes exactly where you left off.
 
-## Creating a project
+Built with SvelteKit (Svelte 5 runes mode) + TypeScript + Tailwind CSS v4. Ships as a fully static site with a service worker for offline use.
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+## Getting started
 
 ```sh
-# recreate this project
-bun x sv@0.17.0 create --template minimal --types ts --add vitest="usages:unit,component" playwright sveltekit-adapter="adapter:static" tailwindcss="plugins:typography,forms" --install bun linux-simulator
+bun install
+bun run dev
 ```
 
-## Developing
+## Commands
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+| Command | Description |
+|---|---|
+| `bun run dev` | Start dev server |
+| `bun run build` | Production build (static) |
+| `bun run preview` | Preview production build on :4173 |
+| `bun run check` | Type-check with svelte-check |
+| `bun run test:unit` | Vitest unit + component tests |
+| `bun run test:e2e` | Playwright e2e tests (builds first) |
+| `bun run test` | Both test suites |
 
-```sh
-npm run dev
+## Architecture
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+Two-layer design:
 
-## Building
+- **OS shell** (vanilla TypeScript) — window manager, desktop surface, taskbar. Imperative DOM work that doesn't benefit from a framework.
+- **App content** (Svelte 5) — Terminal, File Manager, Text Editor, Lessons, Settings. Each app is mounted into a window manager container via `mount(container, ctx)` / `unmount()`.
 
-To create a production version of your app:
+All apps share a `SimContext` object: VFS instance, current user, pub/sub event bus, persistence layer.
 
-```sh
-npm run build
-```
+Persistence: IndexedDB for the virtual filesystem (debounced writes), localStorage for small state (lesson progress, window layout, settings).
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+See `docs/PRD.md` for the full specification.

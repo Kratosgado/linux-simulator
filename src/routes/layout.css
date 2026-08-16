@@ -1,3 +1,109 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+/* ── Google Fonts fallback + system mono ─────────────────────────────────── */
+@layer base {
+	:root {
+		/* Typography */
+		--font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', 'Menlo', monospace;
+		--font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+		/* ── Tokyo Night Dark theme ──────────────────────────────────────────── */
+
+		/* Base surfaces */
+		--desktop-bg: #1a1b26;
+		--surface:    #1f2335;
+		--surface2:   #24283b;
+		--surface3:   #292e42;
+		--win-bg:     #1f2335;
+
+		/* Borders */
+		--border:     #3b4261;
+
+		/* Text */
+		--text:       #c0caf5;
+		--text-muted: #565f89;
+
+		/* Accent (blue) */
+		--accent:     #7aa2f7;
+
+		/* Window chrome */
+		--win-border:         #3b4261;
+		--win-titlebar:       #24283b;
+		--win-titlebar-active: #1f2335;
+		--win-title-text:     #a9b1d6;
+		--win-ctrl-icon:      #c0caf5;
+		--win-ctrl-min-bg:    #ff9e64;
+		--win-ctrl-max-bg:    #9ece6a;
+		--win-ctrl-close-bg:  #f7768e;
+
+		/* Taskbar */
+		--taskbar-bg:        rgba(26, 27, 38, 0.92);
+		--taskbar-border:    #3b4261;
+		--taskbar-icon:      #a9b1d6;
+		--taskbar-hover:     rgba(122, 162, 247, 0.12);
+		--taskbar-active-bg: rgba(122, 162, 247, 0.16);
+		--taskbar-btn-bg:    rgba(255, 255, 255, 0.04);
+		--taskbar-btn-text:  #a9b1d6;
+
+		/* Desktop icons */
+		--desktop-icon-color: #7aa2f7;
+		--desktop-icon-text:  #c0caf5;
+
+		/* Terminal */
+		--term-bg:      #0d0e17;
+		--term-text:    #c0caf5;
+		--term-user:    #73daca;
+		--term-host:    #7aa2f7;
+		--term-path:    #7aa2f7;
+		--term-error:   #f7768e;
+		--term-success: #9ece6a;
+		--term-info:    #7dcfff;
+		--term-tip:     #e0af68;
+		--term-dir:     #7aa2f7;
+
+		/* File manager */
+		--fm-dir-color: #e0af68;
+	}
+
+	*, *::before, *::after {
+		box-sizing: border-box;
+	}
+
+	html, body {
+		margin: 0;
+		padding: 0;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		font-family: var(--font-ui);
+		background: var(--desktop-bg);
+		color: var(--text);
+	}
+
+	#svelte {
+		width: 100%;
+		height: 100%;
+		display: contents;
+	}
+
+	/* Global scrollbar styling */
+	::-webkit-scrollbar { width: 6px; height: 6px; }
+	::-webkit-scrollbar-track { background: transparent; }
+	::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+	/* Focus styles */
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	/* Reduced motion */
+	@media (prefers-reduced-motion: reduce) {
+		*, *::before, *::after {
+			animation-duration: 0.01ms !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}
